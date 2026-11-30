@@ -874,7 +874,7 @@ async function sendRenewalNotifyEmail(
     const dueTs = bs.next_due_date;
     const daysLeft = dueTs ? Math.ceil((dueTs - nowSec2) / 86400) : null;
     const dueStr = dueTs ? new Date(dueTs * 1000).toISOString().slice(0, 10) : '-';
-    const supplier = (item._localSupplier || 'IPXO').trim();
+    const supplier = safeStr(item._localSupplier) || 'IPXO';
     const isIpxo = !supplier || supplier.toLowerCase() === 'ipxo';
     const amount = Number(bs.recurring_amount);
     const price = bs.recurring_amount != null ? `$${(isIpxo ? amount * 1.04 : amount).toFixed(2)}` : '-';
@@ -901,7 +901,7 @@ async function sendRenewalNotifyEmail(
     const seg = bs.address && bs.cidr != null ? `${bs.address}/${bs.cidr}` : '-';
     const dueTs = bs.next_due_date;
     const dueStr = dueTs ? new Date(dueTs * 1000).toISOString().slice(0, 10) : '-';
-    const supplier = (item._localSupplier || 'IPXO').trim();
+    const supplier = safeStr(item._localSupplier) || 'IPXO';
     const isIpxo = !supplier || supplier.toLowerCase() === 'ipxo';
     const amount = Number(bs.recurring_amount);
     const price = bs.recurring_amount != null ? `$${(isIpxo ? amount * 1.04 : amount).toFixed(2)}` : '-';
@@ -918,7 +918,7 @@ async function sendRenewalNotifyEmail(
 
   const totalFee = sorted.reduce((acc: number, item: any) => {
     const amount = Number(item.billing_service?.recurring_amount ?? 0);
-    const sup = (item._localSupplier || 'IPXO').trim().toLowerCase();
+    const sup = (safeStr(item._localSupplier) || 'IPXO').toLowerCase();
     return acc + (sup === 'ipxo' || !sup ? amount * 1.04 : amount);
   }, 0);
   const urgentCount = sorted.filter((item: any) => {
@@ -1013,7 +1013,7 @@ async function sendRenewalNotifyEmail(
         const seg = bs.address && bs.cidr != null ? `${bs.address}/${bs.cidr}` : '-';
         const daysLeft = bs.next_due_date != null ? Math.ceil((bs.next_due_date - nowSec2) / 86400) : null;
         const dueStr = bs.next_due_date ? new Date(bs.next_due_date * 1000).toISOString().slice(0, 10) : '-';
-        const supplier = (item._localSupplier || 'IPXO').trim();
+        const supplier = safeStr(item._localSupplier) || 'IPXO';
         const isIpxo = !supplier || supplier.toLowerCase() === 'ipxo';
         const amount = Number(bs.recurring_amount);
         const price = `$${(isIpxo ? amount * 1.04 : amount).toFixed(2)}`;
@@ -1040,7 +1040,7 @@ async function sendRenewalNotifyEmail(
         const bs = item.billing_service || {};
         const seg = bs.address && bs.cidr != null ? `${bs.address}/${bs.cidr}` : '-';
         const dueStr = bs.next_due_date ? new Date(bs.next_due_date * 1000).toISOString().slice(0, 10) : '-';
-        const supplier = (item._localSupplier || 'IPXO').trim();
+        const supplier = safeStr(item._localSupplier) || 'IPXO';
         const isIpxo = !supplier || supplier.toLowerCase() === 'ipxo';
         const amount = Number(bs.recurring_amount);
         const price = `$${(isIpxo ? amount * 1.04 : amount).toFixed(2)}`;
