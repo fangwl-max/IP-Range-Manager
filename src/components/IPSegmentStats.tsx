@@ -746,7 +746,7 @@ const IPSegmentStats: React.FC = () => {
   const allRentedBySupplierSlices = useMemo((): SliceData[] => {
     const map = new Map<string, any[]>();
     allRentedSegs.forEach(seg => {
-      const key = (seg.supplier as string)?.trim() || '未知供应商';
+      const key = String(seg.supplier ?? '').trim() || '未知供应商';
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(seg);
     });

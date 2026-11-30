@@ -802,7 +802,7 @@ async function sendRenewalNotifyEmail(
           _localRemark: upcomingStore[segKey]?.remark || '',
           _localSupplier: (() => {
             const local = (localData.ipSegments || []).find((s: any) => s.segment === segKey);
-            return local?.supplier || '';
+            return safeStr(local?.supplier);
           })(),
         };
       });
@@ -841,7 +841,7 @@ async function sendRenewalNotifyEmail(
           loa: [],
           _localRenewalStatus: 'renewed',
           _localRemark: seg.remark || '',
-          _localSupplier: seg.supplier || '',
+          _localSupplier: safeStr(seg.supplier),
         };
       })
       .filter(Boolean);
@@ -1723,6 +1723,15 @@ async function autoSyncFromLarusCache(): Promise<{ addedCount: number; updatedCo
   return { addedCount, updatedCount, cancelledCount };
 }
 
+// ===================== 安全字符串提取（防御数组/非字符串类型） =====================
+/** 将可能为数组/数字/null 的字段安全转为字符串（取数组首元素） */
+const safeStr = (v: unknown): string => {
+  if (v == null) return '';
+  if (Array.isArray(v)) return String(v[0] ?? '');
+  if (typeof v === 'string') return v;
+  return String(v);
+};
+
 // ===================== Dulvora 映射表 =====================
 const DULVORA_GROUP_MAP: Record<string, string> = { 'A': 'A组-JUMP', 'B': 'B组-ST' };
 const DULVORA_PROVIDER_MAP: Record<string, string> = {
@@ -2494,7 +2503,7 @@ function computePurchaseStats(
       } else if (groupBy === 'project') {
         groupKeys = seg.projectGroups?.length ? seg.projectGroups : ['未分配项目组'];
       } else if (groupBy === 'supplier') {
-        groupKeys = [String(seg.supplier ?? '').trim() || '未知供应商'];
+        groupKeys = [safeStr(seg.supplier).trim() || '未知供应商'];
       } else {
         const regions = [...new Set(
           (seg.serverLocations || []).map((l: any) => l.region).filter(Boolean),
@@ -8652,7 +8661,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
           if (seg.segment) {
             localSegInfoMap.set(seg.segment, {
               projectGroups: seg.projectGroups || [],
-              supplier: seg.supplier || '',
+              supplier: safeStr(seg.supplier),
               renewalStatus: seg.renewalStatus || '',
             });
           }
@@ -8668,7 +8677,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
             _localRenewalStatus: localStatus.renewalStatus || 'not_renewed',
             _localRemark: localStatus.remark || '',
             _localProjectGroups: (localInfo as any).projectGroups || [],
-            _localSupplier: (localInfo as any).supplier || '',
+            _localSupplier: safeStr((localInfo as any).supplier),
           };
         });
 
@@ -8761,7 +8770,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
           if (seg.segment) {
             localSegInfoMap.set(seg.segment, {
               projectGroups: seg.projectGroups || [],
-              supplier: seg.supplier || '',
+              supplier: safeStr(seg.supplier),
               purchaseDate: seg.purchaseDate || '',
             });
           }
@@ -8840,7 +8849,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
               _localRenewalStatus: 'renewed',
               _localRemark: localStatus.remark || '',
               _localProjectGroups: localInfo.projectGroups || [],
-              _localSupplier: localInfo.supplier || '',
+              _localSupplier: safeStr(localInfo.supplier),
               _source: 'ipxo_cache',
             };
           });
@@ -8902,7 +8911,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
               _localRenewalStatus: 'renewed',
               _localRemark: seg.remark || '',
               _localProjectGroups: seg.projectGroups || [],
-              _localSupplier: seg.supplier || '',
+              _localSupplier: safeStr(seg.supplier),
               _source: 'local_data',
             };
           })
@@ -9918,7 +9927,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
             remark: upcomingStore[segKey]?.remark || localSeg?.remark || '',
             projectGroups: localSeg?.projectGroups || [],
             monthlyPrice: localSeg?.monthlyPrice ?? bs?.recurring_amount ?? null,
-            supplier: localSeg?.supplier || '',
+            supplier: safeStr(localSeg?.supplier),
             serverLocations: localSeg?.serverLocations || [],
           };
         });
