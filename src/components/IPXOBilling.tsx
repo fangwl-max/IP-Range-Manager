@@ -1054,7 +1054,7 @@ const IPXOBilling: React.FC<IPXOBillingProps> = ({ tab: forcedTab }) => {
                 </div>
                 {cacheStatus.exists && (
                   <div style={{ fontSize: 11, color: '#888', lineHeight: 1.6 }}>
-                    <div>{cacheStatus.cachedAt?.slice(0, 16).replace('T', ' ')}</div>
+                    <div>{cacheStatus.cachedAt ? new Date(cacheStatus.cachedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) : '-'}</div>
                     <div>服务 {cacheStatus.servicesCount} · 发票 {cacheStatus.invoicesCount}</div>
                   </div>
                 )}
