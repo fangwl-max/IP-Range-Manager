@@ -1402,6 +1402,21 @@ function extractIpxoServiceMeta(svc: any): {
   return { primaryAsn, additionalAsns, purchaseDate, renewalDate };
 }
 
+/**
+ * 判断「本地已取消 + IPXO 仍为 active」的记录是否属于退租后重新租用。
+ * IPXO 在到期不续费（End of the billing cycle）时，终止日（terminate_at）之前仍返回 active，
+ * 这种同周期的记录不能视为重租；只有 IPXO 起租日晚于本地购买日，才说明是一条新订阅。
+ */
+function isIpxoRelet(existing: any, bs: any): boolean {
+  const locallyCancelled = ['cancelled', 'refunded'].includes(existing?.renewalStatus)
+    || !!(existing?.cancellationDate && String(existing.cancellationDate).trim());
+  if (!locallyCancelled) return false;
+  const startDate = bs?.start_date ? new Date((bs.start_date as number) * 1000).toISOString().slice(0, 10) : '';
+  const purchaseDate = String(existing?.purchaseDate || '').slice(0, 10);
+  if (!startDate || !purchaseDate) return true; // 缺日期时保留原行为：提示重新激活
+  return startDate > purchaseDate;
+}
+
 /** 自动同步 IPXO 缓存中的新增/取消 IP 段到本地 ip-data.json */
 async function autoSyncLeasedFromCache(): Promise<{ addedCount: number; cancelledCount: number; updatedCount: number }> {
   const cache = loadIpxoCache();
@@ -1492,7 +1507,7 @@ async function autoSyncLeasedFromCache(): Promise<{ addedCount: number; cancelle
     let changed = false;
 
     // IPXO active 但本地 cancelled/refunded → 重新租用：归档历史并重置状态
-    if (['cancelled', 'refunded'].includes(seg.renewalStatus) || (seg.cancellationDate && String(seg.cancellationDate).trim())) {
+    if (isIpxoRelet(seg, bs)) {
       console.log(`[IpxoSync] ${segStr} 重新激活（IPXO active，本地 ${seg.renewalStatus}），重置为正常状态`);
       if (seg.purchaseDate) {
         const records: Array<{ date: string; fee?: number }> = seg.previousPurchaseRecords || [];
@@ -9064,7 +9079,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
               marketUuid,
               loa: svc.loa ?? [],
             });
-          } else if (['cancelled', 'refunded'].includes(existing.renewalStatus) || (existing.cancellationDate && existing.cancellationDate.trim())) {
+          } else if (isIpxoRelet(existing, bs)) {
             toReactivate.push({
               _action: 'reactivate',
               segment: segStr,
@@ -9196,7 +9211,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
           let changed = false;
 
           // IPXO active 但本地 cancelled/refunded → 重新租用
-          if (['cancelled', 'refunded'].includes(seg.renewalStatus) || (seg.cancellationDate && String(seg.cancellationDate).trim())) {
+          if (isIpxoRelet(seg, bs)) {
             if (seg.purchaseDate) {
               const records: Array<{ date: string; fee?: number }> = seg.previousPurchaseRecords || [];
               if (!records.some((r: any) => r.date === seg.purchaseDate)) {
@@ -9318,7 +9333,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
               loa: svc.loa ?? [],
               hasPendingOrder: !!svc.ecommerce_pending_order,
             });
-          } else if (['cancelled', 'refunded'].includes(existing.renewalStatus) || (existing.cancellationDate && existing.cancellationDate.trim())) {
+          } else if (isIpxoRelet(existing, bs)) {
             toReactivate.push({
               _action: 'reactivate',
               segment: segStr,
@@ -9440,7 +9455,7 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
           let changed = false;
 
           // IPXO active 但本地 cancelled/refunded → 重新租用
-          if (['cancelled', 'refunded'].includes(seg.renewalStatus) || (seg.cancellationDate && String(seg.cancellationDate).trim())) {
+          if (isIpxoRelet(seg, bs)) {
             if (seg.purchaseDate) {
               const records: Array<{ date: string; fee?: number }> = seg.previousPurchaseRecords || [];
               if (!records.some((r: any) => r.date === seg.purchaseDate)) {
