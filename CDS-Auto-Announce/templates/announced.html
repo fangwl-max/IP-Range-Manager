@@ -113,6 +113,43 @@
     border-bottom: 1px solid var(--border);
   }
   .status-legend-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+  .region-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .region-stats-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+  .region-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f0f5ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+  }
+  .region-tag .region-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
   .purchase-cell { min-width: 200px; }
   .purchase-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .purchase-row select {
@@ -287,6 +324,10 @@
     <span class="status-pill muted">未广播 / 已撤销</span>
   </div>
 
+  <div class="region-stats" id="regionStats" style="display:none">
+    <span class="region-stats-label">区域统计</span>
+  </div>
+
   <div class="batch-purchase-bar">
     <span class="hint" id="purchasableCountHint">可新购 0 条</span>
     <span class="hint" id="selectedPurchaseHint">已选 0 条</span>
@@ -402,6 +443,30 @@
   }
   let allLoadedItems = [];
   let showPurchasableOnly = false;
+
+  const regionStats = document.getElementById('regionStats');
+
+  function updateRegionStats(items) {
+    const counts = {};
+    items.forEach(it => {
+      const region = it.site_name || '未知区域';
+      counts[region] = (counts[region] || 0) + 1;
+    });
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (!sorted.length) {
+      regionStats.style.display = 'none';
+      return;
+    }
+    regionStats.innerHTML = '<span class="region-stats-label">区域统计</span>'
+      + '<span class="region-tag" style="background:#e8f7ee;color:#047857;border-color:#bbf7d0">'
+      + '合计 <span class="region-count" style="background:#047857">' + items.length + '</span></span>'
+      + sorted.map(([name, count]) =>
+        '<span class="region-tag">'
+        + escapeHtml(name) + ' <span class="region-count">' + count + '</span>'
+        + '</span>'
+      ).join('');
+    regionStats.style.display = '';
+  }
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -769,6 +834,7 @@
     const display = getDisplayItems();
     currentItems = display;
     renderRows(display);
+    updateRegionStats(display);
     const totalPurchasable = countPurchasable(allLoadedItems);
     purchasableCountHint.textContent = '可新购 ' + totalPurchasable + ' 条'
       + (showPurchasableOnly ? '（已筛选）' : '');
