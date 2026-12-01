@@ -360,8 +360,6 @@
           <th>区域</th>
           <th>ASN</th>
           <th>Pipe / VDC</th>
-          <th>LOA本地状态</th>
-          <th>操作</th>
           <th>IPv4 数量</th>
           <th class="col-upstream">
             <div class="th-upstream-wrap">
@@ -373,7 +371,7 @@
         </tr>
       </thead>
       <tbody id="tableBody">
-        <tr><td colspan="11" class="hint">加载中...</td></tr>
+        <tr><td colspan="9" class="hint">加载中...</td></tr>
       </tbody>
     </table>
   </div>
@@ -1234,16 +1232,13 @@
 
   function renderRows(items) {
     if (!items.length) {
-      tableBody.innerHTML = '<tr><td colspan="11" class="hint">没有匹配数据</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="9" class="hint">没有匹配数据</td></tr>';
       updatePurchaseSelectionUi();
       return;
     }
     tableBody.innerHTML = items.map(item => {
       const statusText = item.status_label || item.status || '-';
       const pipeVdc = (item.pipe_name || '-') + ' / ' + (item.vdc_name || '-');
-      const action = item.cidr
-        ? '<a class="btn btn-secondary btn-loa" href="/api/loa/download?cidr=' + encodeURIComponent(item.cidr) + '" target="_blank" rel="noopener">下载 LOA</a>'
-        : '-';
       return '<tr data-cidr="' + escapeHtml(item.cidr || '') + '">'
         + renderRowCheckbox(item)
         + '<td>' + escapeHtml(item.cidr || '-') + '</td>'
@@ -1251,8 +1246,6 @@
         + '<td>' + escapeHtml(item.site_name || '-') + '</td>'
         + '<td>' + escapeHtml(item.asn || '-') + '</td>'
         + '<td>' + escapeHtml(pipeVdc) + '</td>'
-        + '<td>' + renderStatusPill(loaText(item), loaStatusClass(item)) + '</td>'
-        + '<td>' + action + '</td>'
         + '<td>' + renderIpv4Count(item) + '</td>'
         + '<td>' + renderUpstream(item) + '</td>'
         + '<td>' + renderPurchaseCell(item) + '</td>'
@@ -1286,7 +1279,7 @@
     refreshBtn.disabled = true;
     resetBtn.disabled = true;
     setError('');
-    tableBody.innerHTML = '<tr><td colspan="11" class="hint">加载中...</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="9" class="hint">加载中...</td></tr>';
     try {
       const resp = await fetch(url);
       const payload = await readJsonResponse(resp);
