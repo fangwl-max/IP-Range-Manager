@@ -290,7 +290,6 @@ const ZenAnnounceTab: React.FC<Props> = ({ onRegionsLoaded }) => {
             <Tooltip title="已从 ZEN-Auto-Announce/.env 自动读取"><Tag color="cyan">自动读取 .env</Tag></Tooltip>
           )}
           {configured === true && configSource === 'config' && <Tag color="success">API 已配置</Tag>}
-          {user?.role === 'admin' && <Button icon={<SettingOutlined />} onClick={openConfigModal}>密钥配置</Button>}
           {configured && (
             <Button icon={<SyncOutlined spin={metaLoading} />} onClick={loadMeta} loading={metaLoading}>刷新地域</Button>
           )}
@@ -546,28 +545,6 @@ const ZenAnnounceTab: React.FC<Props> = ({ onRegionsLoaded }) => {
         </Space>
       </Modal>
 
-      {/* 密钥配置弹窗 */}
-      <Modal
-        title="ZEN API 密钥配置"
-        open={configVisible}
-        onCancel={() => setConfigVisible(false)}
-        onOk={saveConfig}
-        confirmLoading={cfgSaving}
-        okText="保存"
-        destroyOnClose
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <div style={{ marginBottom: 4, fontWeight: 500 }}>Access Key ID</div>
-            <Input value={cfgKeyId} onChange={e => setCfgKeyId(e.target.value)} placeholder="输入 Access Key ID" />
-            {cfgKeyId.includes('*') && <div style={{ fontSize: 12, color: '#999', marginTop: 2 }}>当前显示为脱敏值，留空或不修改则保持原 Key</div>}
-          </div>
-          <div>
-            <div style={{ marginBottom: 4, fontWeight: 500 }}>Access Key Password</div>
-            <Input.Password value={cfgKeyPwd} onChange={e => setCfgKeyPwd(e.target.value)} placeholder={configured ? '留空表示不修改' : '输入 Access Key Password'} />
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 };
