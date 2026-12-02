@@ -140,7 +140,9 @@ const ZenAnnounceTab: React.FC<Props> = ({ onRegionsLoaded }) => {
     if (!cfgKeyPwd.trim() && !configured) { message.warning('请填写 Access Key Password'); return; }
     setCfgSaving(true);
     try {
-      const body: any = { accessKeyId: cfgKeyId.trim() };
+      const body: any = {};
+      // 仅当用户实际修改了 Key ID（不含脱敏星号）时才提交
+      if (cfgKeyId.trim() && !cfgKeyId.includes('*')) body.accessKeyId = cfgKeyId.trim();
       if (cfgKeyPwd.trim()) body.accessKeyPassword = cfgKeyPwd.trim();
       const r = await fetch('/api/zen/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json();
@@ -558,6 +560,7 @@ const ZenAnnounceTab: React.FC<Props> = ({ onRegionsLoaded }) => {
           <div>
             <div style={{ marginBottom: 4, fontWeight: 500 }}>Access Key ID</div>
             <Input value={cfgKeyId} onChange={e => setCfgKeyId(e.target.value)} placeholder="输入 Access Key ID" />
+            {cfgKeyId.includes('*') && <div style={{ fontSize: 12, color: '#999', marginTop: 2 }}>当前显示为脱敏值，留空或不修改则保持原 Key</div>}
           </div>
           <div>
             <div style={{ marginBottom: 4, fontWeight: 500 }}>Access Key Password</div>

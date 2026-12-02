@@ -10342,7 +10342,9 @@ function installDataPersistenceMiddlewares(server: { middlewares: any }, isPrevi
       const cfg = loadZenConfig() || {};
       const fromFile = fs.existsSync(zenConfigFilePath) && (() => { try { const c = JSON.parse(fs.readFileSync(zenConfigFilePath, 'utf-8')); return !!(c?.accessKeyId && c?.accessKeyPassword); } catch { return false; } })();
       res.statusCode = 200;
-      res.end(JSON.stringify({ ok: true, config: { accessKeyId: cfg.accessKeyId || '', apiVersion: cfg.apiVersion || '2022-11-20', bandwidthClusterId: cfg.bandwidthClusterId || '', eipBandwidthMbps: cfg.eipBandwidthMbps || 10000, createEipsMaxAmount: cfg.createEipsMaxAmount || 100, configured: !!(cfg.accessKeyId && cfg.accessKeyPassword), source: cfg.importedFrom ? 'env' : (fromFile ? 'config' : 'none') } }));
+      const rawKeyId = cfg.accessKeyId || '';
+      const maskedKeyId = rawKeyId.length > 6 ? rawKeyId.slice(0, 6) + '*'.repeat(rawKeyId.length - 6) : rawKeyId;
+      res.end(JSON.stringify({ ok: true, config: { accessKeyId: maskedKeyId, apiVersion: cfg.apiVersion || '2022-11-20', bandwidthClusterId: cfg.bandwidthClusterId || '', eipBandwidthMbps: cfg.eipBandwidthMbps || 10000, createEipsMaxAmount: cfg.createEipsMaxAmount || 100, configured: !!(cfg.accessKeyId && cfg.accessKeyPassword), source: cfg.importedFrom ? 'env' : (fromFile ? 'config' : 'none') } }));
       return;
     }
     if (req.method === 'POST') {
